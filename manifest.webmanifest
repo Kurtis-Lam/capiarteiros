@@ -1,0 +1,16 @@
+{
+  "name": "CapiArte",
+  "short_name": "CapiArte",
+  "description": "Perfis e comissões de artistas brasileiros.",
+  "lang": "pt-BR",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A1A40",
+  "theme_color": "#0A1A40",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
