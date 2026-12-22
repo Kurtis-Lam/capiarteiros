@@ -1,3 +1,6 @@
+## 1.0.1
+- Updated `AGENTS.md` to require a separate commit message for each changed file.
+
 ## 1.0.0
 - Translated all source code, filenames, asset folders, and route names to English while keeping the website interface in Brazilian Portuguese (with PT/EN/ES switching).
 - Added legacy `301` redirects in `_redirects` so existing Portuguese URLs continue to work.
