@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'VERSION.txt'
+      - 'CHANGELOG.md'
+      - '*.html'
+      - 'js/**'
+      - 'css/**'
+      - 'icons/**'
+      - 'img/**'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - '_redirects'
+      - '_headers'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify JavaScript syntax
+        run: |
+          for f in js/*.js sw.js; do
+            node --check "$f"
+          done
+          python3 - <<'PY'
+          import glob, os, re, subprocess, tempfile
+
+          for path in sorted(glob.glob("*.html")):
+              html = open(path, encoding="utf-8").read()
+              for idx, block in enumerate(re.findall(r"<script(?![^>]*src=)[^>]*>(.*?)</script>", html, re.S)):
+                  with tempfile.NamedTemporaryFile(suffix=".js", mode="w", encoding="utf-8") as tmp:
+                      tmp.write(block)
+                      tmp.flush()
+                      res = subprocess.run(["node", "--check", tmp.name], capture_output=True, text=True)
+                      if res.returncode != 0:
+                          raise SystemExit(f"Syntax error in {path} inline script #{idx}:\n{res.stderr}")
+
+          for path in sorted(glob.glob("*.html") + ["sw.js", "manifest.webmanifest"]):
+              text = open(path, encoding="utf-8").read()
+              for ref in re.findall(r"/(?:js|css|icons|img)/[a-zA-Z0-9_.-]+", text):
+                  if not os.path.exists(ref.lstrip("/")):
+                      raise SystemExit(f"Missing asset {ref} referenced in {path}")
+          print("All syntax and asset checks passed.")
+          PY
+
+      - name: Pick the version
+        run: |
+          base="$(tr -d '[:space:]' < VERSION.txt)"
+          if ! echo "$base" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::VERSION.txt must look like 1.2.3"
+            exit 1
+          fi
+          latest="$(gh release list --limit 200 --json tagName --jq '.[].tagName' | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' | sort -V | tail -n 1 || true)"
+          version="$base"
+          if [ -n "$latest" ]; then
+            top="$(printf '%s\n%s\n' "$latest" "$base" | sort -V | tail -n 1)"
+            if [ "$base" = "$latest" ] || [ "$top" != "$base" ]; then
+              version="${latest%.*}.$(( ${latest##*.} + 1 ))"
+            fi
+          fi
+          echo "CAP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "CAP_BASE_VERSION=$base" >> "$GITHUB_ENV"
+          awk -v v="## $base" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "Release $version" > "$RUNNER_TEMP/notes.md"
+          fi
+
+      - name: Build release bundle
+        run: |
+          BUNDLE="capiarte-v${CAP_VERSION}.zip"
+          zip -r "$BUNDLE" \
+            *.html \
+            css/ \
+            js/ \
+            icons/ \
+            img/ \
+            sw.js \
+            manifest.webmanifest \
+            _redirects \
+            _headers \
+            README.md \
+            LICENSE \
+            VERSION.txt \
+            CHANGELOG.md
+          echo "CAP_BUNDLE=$BUNDLE" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        run: |
+          gh release create "v$CAP_VERSION" "$CAP_BUNDLE" \
+            --target "$GITHUB_SHA" \
+            --title "CapiArte $CAP_VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest
