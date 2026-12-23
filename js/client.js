@@ -48,7 +48,7 @@
     page.textContent = "";
     var badge = BADGES.mark(person.med, person.fund, { client: true });
 
-    page.appendChild(el("section", { className: "cab vidro rv" }, [
+    page.appendChild(el("section", { className: "cab vidro" }, [
       el("div", { className: "anel" }, [
         avatar(person.av ? CAP.clientPhoto(person.id, person.av) : null, person.nome)
       ]),
@@ -59,7 +59,7 @@
         ]),
         person.bio
           ? el("p", { className: "bio", text: person.bio })
-          : el("p", { className: "bio", text: "Na CapiArte desde " + new Date(person.criado).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) }),
+          : el("p", { className: "bio", text: "Na CapiArte desde " + new Date(person.criado).toLocaleDateString(window.CAP_LOCALE || "pt-BR", { month: "long", year: "numeric" }) }),
         badge
       ])
     ]));
@@ -84,7 +84,7 @@
         thumb,
         el("div", null, [
           el("b", { text: sheet.nome }),
-          el("small", { text: [sheet.especie, sheet.pron].filter(Boolean).join(" • ") + (sheet.rx ? "  ❤ " + sheet.rx : "") })
+          el("small", { text: [sheet.especie, sheet.pron].filter(Boolean).join(" • ") + (sheet.rx ? "  ♥ " + sheet.rx : "") })
         ])
       ]));
     });
@@ -102,22 +102,20 @@
 
     page.appendChild(el("div", { className: "grade" }, [
       el("div", null, [
-        el("section", { className: "cx vidro rv" }, [
+        el("section", { className: "cx vidro" }, [
           el("h2", { text: "Personagens" }),
           sheetsList
         ]),
         el("div", { id: "vista" })
       ]),
       el("aside", null, [
-        el("section", { className: "cx vidro rv" }, [
+        el("section", { className: "cx vidro" }, [
           el("h2", { text: "Artistas favoritas" }),
           data.comunidades.length ? artistsList : el("p", { className: "pequeno", text: "Ainda sem comissões entregues." })
         ])
       ])
     ]));
 
-    CAP.reflections(page);
-    CAP.reveal(page);
     var hashMatch = location.hash.match(/^#f-([0-9a-f]{8})$/);
     if (hashMatch) openSheet(hashMatch[1]);
   }
@@ -128,11 +126,11 @@
     CAP.api("/api/pessoa/" + clientId + "/" + fid).then(function (res) {
       var sheet = res.ficha;
       view.textContent = "";
-      var likeBtn = el("button", { type: "button", className: "coracao", "aria-pressed": res.curti, text: "❤ " + sheet.rx });
+      var likeBtn = el("button", { type: "button", className: "coracao", "aria-pressed": res.curti, text: "♥ " + sheet.rx });
       likeBtn.onclick = function () {
         CAP.api("/api/reagir/" + clientId + "/" + fid, { method: "POST" }).then(function (reaction) {
           likeBtn.setAttribute("aria-pressed", reaction.curti);
-          likeBtn.textContent = "❤ " + reaction.total;
+          likeBtn.textContent = "♥ " + reaction.total;
           likeBtn.classList.remove("bate");
           void likeBtn.offsetWidth;
           likeBtn.classList.add("bate");
@@ -148,7 +146,7 @@
         ]);
       }));
 
-      var section = el("section", { className: "cx vidro anil vista-ficha rv on" }, [
+      var section = el("section", { className: "cx vidro anil vista-ficha" }, [
         el("div", { style: "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap" }, [
           el("div", null, [
             el("h2", { text: sheet.nome, style: "margin:0" }),
@@ -158,7 +156,7 @@
         ]),
         sheet.imgs.length ? refs : null,
         sheet.desc ? el("p", { className: "desc", text: sheet.desc }) : null,
-        el("h3", { text: "📖 Diário de " + sheet.nome, style: "margin-top:20px" })
+        el("h3", { text: "Diário de " + sheet.nome, style: "margin-top:20px" })
       ]);
 
       if (!res.diario.length) {
@@ -167,13 +165,12 @@
       res.diario.forEach(function (entry) {
         section.appendChild(el("article", { className: "entrada" }, [
           el("b", { text: entry.t || "Sem título" }),
-          el("small", { className: "pequeno", text: " • " + new Date(entry.ts).toLocaleDateString("pt-BR") }),
+          el("small", { className: "pequeno", text: " • " + new Date(entry.ts).toLocaleDateString(window.CAP_LOCALE || "pt-BR") }),
           el("p", { text: entry.x })
         ]));
       });
 
       view.appendChild(section);
-      CAP.reflections(view);
       section.scrollIntoView({ behavior: CAP.calm ? "auto" : "smooth", block: "start" });
     }).catch(function (err) {
       view.textContent = "";
