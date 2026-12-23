@@ -44,32 +44,7 @@ var CAP = function () {
       location.replace(target);
       return;
     }
-    leave(function () { location.href = target; });
-  }
-
-  var reducedMotion0 = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function leave(callback) {
-    if (reducedMotion0) return callback();
-    document.documentElement.classList.add("saindo");
-    setTimeout(callback, 200);
-  }
-
-  addEventListener("pageshow", function () {
-    document.documentElement.classList.remove("saindo");
-  });
-
-  if (!PREVIEW) {
-    document.addEventListener("click", function (event) {
-      var anchor = event.target.closest && event.target.closest("a[href]");
-      if (!anchor || anchor.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
-      var href = anchor.getAttribute("href");
-      if (!href || href.charAt(0) === "#" || /^(mailto|tel|javascript):/.test(href)) return;
-      var url = new URL(anchor.href, location.href);
-      if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
-      event.preventDefault();
-      leave(function () { location.href = url.href; });
-    });
+    location.href = target;
   }
 
   if (PREVIEW) {
@@ -140,11 +115,6 @@ var CAP = function () {
       el("span", { className: "pt-selo", text: "Early access" }),
       el("h1", { text: "A CapiArte está abrindo aos poucos" }),
       el("p", { className: "sub", text: "As primeiras artistas estão montando seus perfis. Se você recebeu um código de acesso, digite aqui." }),
-      el("ul", { className: "pt-mimos", "aria-label": "O que tem na CapiArte" },
-        ["🎨 Perfil com a sua cara", "📦 Pedidos organizados", "🏅 Medalhas e ranking", "🤝 Trocas de arte"].map(function (label, index) {
-          return el("li", { text: label, style: "--i:" + index });
-        })
-      ),
       form,
       errorEl,
       el("p", { className: "pequeno", style: "margin-top:18px" }, [
@@ -158,17 +128,7 @@ var CAP = function () {
         " no Instagram."
       ])
     ]);
-    var sky = el("div", { className: "pt-ceu", "aria-hidden": "true" });
-    var overlay = el("div", { className: "portao", role: "dialog", "aria-modal": "true", "aria-label": "Acesso antecipado" }, [sky, box]);
-    if (!reducedMotion0) {
-      for (var k = 0; k < 22; k++) {
-        overlay.insertBefore(el("i", {
-          className: "pt-estrela",
-          "aria-hidden": "true",
-          style: "left:" + Math.random() * 100 + "%;top:" + (8 + Math.random() * 88) + "%;--t:" + (6 + Math.random() * 10) + "px;--d:" + (4 + Math.random() * 4) + "s;--a:" + Math.random() * 6 + "s"
-        }), box);
-      }
-    }
+    var overlay = el("div", { className: "portao", role: "dialog", "aria-modal": "true", "aria-label": "Acesso antecipado" }, [box]);
     form.onsubmit = function (event) {
       event.preventDefault();
       errorEl.textContent = "";
@@ -180,7 +140,6 @@ var CAP = function () {
           localStorage.setItem("cap-entrou", "1");
         } catch (err) {}
         box.textContent = "";
-        confetti();
         var check = el("div", { className: "pt-ok", "aria-hidden": "true" });
         check.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
         box.appendChild(check);
@@ -194,28 +153,12 @@ var CAP = function () {
       }).catch(function (err) {
         errorEl.textContent = err.message;
         submitBtn.disabled = false;
-        box.classList.remove("treme");
-        void box.offsetWidth;
-        box.classList.add("treme");
         input.select();
       });
     };
     document.body.appendChild(overlay);
     document.documentElement.classList.add("travado");
-    setTimeout(function () { input.focus(); }, 300);
-  }
-
-  function confetti() {
-    if (reducedMotion0) return;
-    var container = el("div", { className: "festa", "aria-hidden": "true" });
-    var colors = ["#F6D77A", "#E3B341", "#1E7A57", "#2A9A6E", "#F5F3EC", "#ff8fb8"];
-    for (var i = 0; i < 70; i++) {
-      container.appendChild(el("i", {
-        style: "left:" + Math.random() * 100 + "%;background:" + colors[i % colors.length] + ";animation-delay:" + Math.random() * 0.6 + "s;animation-duration:" + (1.4 + Math.random()) + "s"
-      }));
-    }
-    document.body.appendChild(container);
-    setTimeout(function () { container.remove(); }, 3400);
+    input.focus();
   }
 
   function checkAccess() {
@@ -339,7 +282,7 @@ var CAP = function () {
     if (diffSec < 3600) return Math.floor(diffSec / 60) + " min atrás";
     if (diffSec < 86400) return Math.floor(diffSec / 3600) + " h atrás";
     if (diffSec < 86400 * 30) return Math.floor(diffSec / 86400) + " dia(s) atrás";
-    return new Date(timestamp).toLocaleDateString("pt-BR");
+    return new Date(timestamp).toLocaleDateString(window.CAP_LOCALE || "pt-BR");
   }
 
   function brl(amount) {
@@ -434,70 +377,8 @@ var CAP = function () {
 
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function background() {
-    if (!document.querySelector(".fundo")) {
-      var bg = el("div", { className: "fundo", "aria-hidden": "true" }, [
-        el("i", { className: "aurora a1" }),
-        el("i", { className: "aurora a2" }),
-        el("i", { className: "aurora a3" })
-      ]);
-      document.body.prepend(bg);
-    }
-  }
-
-  function reflections() {}
-
-  var observer = "IntersectionObserver" in window
-    ? new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("on");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 })
-    : null;
-
-  function reveal(root) {
-    (root || document).querySelectorAll(".rv:not(.on)").forEach(function (node) {
-      observer ? observer.observe(node) : node.classList.add("on");
-    });
-  }
-
-  function countUp(node, target) {
-    if (calm) {
-      node.textContent = target;
-      return;
-    }
-    var start = null;
-    function step(time) {
-      if (!start) start = time;
-      var progress = Math.min(1, (time - start) / 1200);
-      node.textContent = Math.round(target * (1 - Math.pow(1 - progress, 3)));
-      if (progress < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  function clickSplashes() {}
-
-  function splash() {
-    document.documentElement.classList.add("pronto");
-  }
-
-  function tiltCards() {}
-
-  function constructionNotice() {}
-
   function init() {
     checkAccess();
-    splash();
-    constructionNotice();
-    tiltCards();
-    clickSplashes();
-    background();
-    reflections();
-    reveal();
     if (!PREVIEW && "serviceWorker" in navigator) getServiceWorker().catch(function () {});
   }
 
@@ -530,25 +411,8 @@ var CAP = function () {
     isFollowing: isFollowing,
     subscribe: subscribe,
     pushSupported: pushSupported,
-    reflections: reflections,
-    reveal: reveal,
-    countUp: countUp,
     calm: calm,
-    confetti: confetti,
     asUser: asUser
   };
 }();
 
-(function () {
-  var loader = document.getElementById("carga");
-  if (!loader) return;
-  function dismiss() {
-    loader.classList.add("some");
-    setTimeout(function () { loader.remove(); }, 500);
-  }
-  if (document.readyState === "complete") dismiss();
-  else {
-    addEventListener("load", dismiss);
-    setTimeout(dismiss, 5000);
-  }
-})();
