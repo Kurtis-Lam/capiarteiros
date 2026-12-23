@@ -13,7 +13,7 @@ CapiArte is a web platform for Brazilian independent artists and commissioners â
 1. **Explore Artists (`/`)**
    - Browse artists by style/category (Illustration, Chibi, VTuber, Emotes, OCs, Pixel art, RPG tokens, Animation, Design & logos, Shops).
    - Filter by Brazilian state (`Estado`) and city (`Cidade`), or use **I'm feeling lucky** (*Embaralhar*) to discover someone new.
-   - Switch language (`PT` / `EN` / `ES`) and approximate display currency (`BRL` / `USD` / `EUR`) from the selector in the navigation bar.
+   - Switch language with the `PT` / `EN` / `ES` buttons and approximate display currency (`BRL` / `USD` / `EUR`) with the menu next to them.
    - Save favorite artists locally using the bookmark icon.
 
 2. **View an Artist Profile (`/<slug>`)**
