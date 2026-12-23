@@ -107,7 +107,6 @@ var EDITOR = function () {
 
     var backdrop = el("div", { className: "ed-fundo", role: "dialog", "aria-modal": "true", "aria-label": "Editar imagem" }, [box]);
     document.body.appendChild(backdrop);
-    CAP.reflections(backdrop);
     document.body.style.overflow = "hidden";
 
     var current = null, width = 0, height = 0, scale = 1, dpr = Math.min(2, window.devicePixelRatio || 1);
