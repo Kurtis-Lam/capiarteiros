@@ -93,8 +93,6 @@
       } else {
         switchTab(hash || currentTab);
       }
-      CAP.reflections();
-      CAP.reveal();
     }).catch(function (err) {
       if (err.status === 401) {
         CAP.setCli("");
@@ -111,7 +109,7 @@
     else photoBox.textContent = me.nome.charAt(0).toUpperCase();
     $("eu-nome").textContent = me.nome;
     $("eu-pron").textContent = me.pron ? "(" + me.pron + ")" : "";
-    $("eu-desde").textContent = "Na CapiArte desde " + new Date(me.criado).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    $("eu-desde").textContent = "Na CapiArte desde " + new Date(me.criado).toLocaleDateString(window.CAP_LOCALE || "pt-BR", { month: "long", year: "numeric" });
     var badgeBox = $("eu-ins");
     badgeBox.textContent = "";
     badgeBox.appendChild(BADGES.mark(me.med, me.fund, { client: true, progress: true }));
@@ -196,11 +194,11 @@
       var pct = Math.round(Math.min(order.etapa, lastIndex) / lastIndex * 100);
       var statusText = order.estado !== "ativo"
         ? order.estado === "recusado" ? "Recusado pela artista" : "Arquivado"
-        : order.etapa >= lastIndex ? "Entregue ✦" : "Agora em: " + order.etapas[order.etapa];
-      container.appendChild(el("article", { className: "ped vidro rv" }, [
+        : order.etapa >= lastIndex ? "Entregue" : "Agora em: " + order.etapas[order.etapa];
+      container.appendChild(el("article", { className: "ped vidro" }, [
         avatar(order.artista.av ? CAP.img(order.artista.slug, "avatar", order.artista.av) : null, order.artista.nome),
         el("div", { style: "min-width:0" }, [
-          el("b", { text: (order.loja ? "🛍️ " : "") + (order.tipo || "Comissão") }),
+          el("b", { text: (order.tipo || "Comissão") }),
           el("div", { className: "pequeno" }, [
             "com ",
             el("a", { href: "/" + order.artista.slug, text: order.artista.nome }),
@@ -241,7 +239,7 @@
       var stats = community.stats || { n: 0, carimbos: 0, resgates: [], fb: 0, desde: Date.now() };
       var loyalty = community.fidelidade;
       container.appendChild(el("article", {
-        className: "com vidro rv",
+        className: "com vidro",
         style: community.paleta ? "--cor:" + community.paleta.destaque : ""
       }, [
         el("div", { className: "topo-c" }, [
@@ -510,7 +508,6 @@
     box.appendChild(form);
     if (sheet) box.appendChild(renderJournal(sheet));
     form.scrollIntoView({ behavior: CAP.calm ? "auto" : "smooth", block: "start" });
-    CAP.reflections(box);
   }
 
   $("arq-ficha").onchange = function () {
@@ -537,7 +534,7 @@
 
   function renderJournal(sheet) {
     var section = el("section", { className: "cx vidro" }, [
-      el("h2", { text: "📖 Diário de " + sheet.nome }),
+      el("h2", { text: "Diário de " + sheet.nome }),
       el("p", { className: "pequeno", text: "O que " + sheet.nome + " viveu, com as palavras dele(a). Cada entrada pode ser pública ou só sua." })
     ]);
     var titleInput = el("input", { type: "text", maxlength: 80, placeholder: "Título (opcional)", "aria-label": "Título" });
@@ -561,7 +558,7 @@
       entries.forEach(function (entry) {
         listEl.appendChild(el("article", { className: "entrada" }, [
           el("b", { text: entry.t || "Sem título" }),
-          el("small", { className: "pequeno", text: " • " + new Date(entry.ts).toLocaleDateString("pt-BR") + (entry.pub ? " • pública" : " • só sua") }),
+          el("small", { className: "pequeno", text: " • " + new Date(entry.ts).toLocaleDateString(window.CAP_LOCALE || "pt-BR") + (entry.pub ? " • pública" : " • só sua") }),
           el("p", { text: entry.x }),
           el("div", { style: "display:flex;gap:8px" }, [
             el("button", {
