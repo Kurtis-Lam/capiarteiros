@@ -122,11 +122,11 @@
       ]),
       el("div", { className: "grade-p" }, [
         el("div", null, [
-          artist.imgs.port.length ? el("section", { className: "cx vidro rv", "aria-label": "Portfólio", style: "padding-top:24px" }, [
+          artist.imgs.port.length ? el("section", { className: "cx vidro", "aria-label": "Portfólio", style: "padding-top:24px" }, [
             el("h2", { text: "Portfólio" }),
             buildMosaic(artist)
           ]) : null,
-          artist.precos.length ? el("section", { className: "cx vidro rv", "aria-label": "Preços" }, [
+          artist.precos.length ? el("section", { className: "cx vidro", "aria-label": "Preços" }, [
             el("h2", { text: "Tabela de preços" }),
             el("div", { className: "precos" }, artist.precos.map(function (price) {
               return el("div", { className: "preco vidro " + (artist.tema === "ouro" ? "ouro" : artist.tema === "azul" ? "anil" : "verde") }, [
@@ -140,18 +140,18 @@
           buildOrderForm(artist)
         ]),
         el("aside", null, [
-          artist.bio ? el("section", { className: "cx vidro rv" }, [
+          artist.bio ? el("section", { className: "cx vidro" }, [
             el("h2", { text: "Sobre" }),
             el("p", { className: "bio", text: artist.bio })
           ]) : null,
-          artist.regras.sim.length || artist.regras.nao.length ? el("section", { className: "cx vidro rv" }, [
+          artist.regras.sim.length || artist.regras.nao.length ? el("section", { className: "cx vidro" }, [
             el("h2", { text: "Desenho / não desenho" }),
             el("ul", { className: "regras" },
               artist.regras.sim.map(function (rule) { return el("li", { className: "s", text: rule }); })
                 .concat(artist.regras.nao.map(function (rule) { return el("li", { className: "n", text: rule }); }))
             )
           ]) : null,
-          el("section", { className: "cx vidro rv" }, [
+          el("section", { className: "cx vidro" }, [
             el("h2", { text: "Como funciona" }),
             el("div", { className: "trilho lista-etapas", style: "--n:1;grid-template-columns:1fr;gap:12px" }, artist.etapas.map(function (label, idx) {
               return el("div", { className: "et", style: "display:flex;align-items:center;gap:12px;text-align:left" }, [
@@ -167,8 +167,6 @@
       buildFeedbacks(artist, res.feedbacks)
     ]));
 
-    CAP.reflections(page);
-    CAP.reveal(page);
     if (location.hash) {
       var target = document.querySelector(location.hash);
       if (target) target.scrollIntoView();
@@ -275,7 +273,7 @@
     try { cart = JSON.parse(localStorage.getItem(cartKey) || "[]"); } catch (err) { cart = []; }
     var items = artist.loja.itens;
     cart = cart.filter(function (c) { return items.some(function (x) { return x.iid === c.iid; }); });
-    var section = el("section", { className: "cx vidro rv", id: "lojinha", "aria-label": "Lojinha" }, [
+    var section = el("section", { className: "cx vidro", id: "lojinha", "aria-label": "Lojinha" }, [
       el("h2", { text: "Lojinha" }),
       artist.loja.local ? el("p", { className: "pequeno", text: artist.loja.local }) : null
     ]);
@@ -284,7 +282,7 @@
       var soldOut = item.estoque === 0;
       grid.appendChild(el("article", { className: "produto" }, [
         el("div", { className: "ft" }, [
-          item.img ? el("img", { src: CAP.img(artist.slug, "l" + item.iid, item.img), alt: item.nome, loading: "lazy" }) : el("span", { text: item.tipo === "fisico" ? "📦" : "💾", "aria-hidden": "true" }),
+          item.img ? el("img", { src: CAP.img(artist.slug, "l" + item.iid, item.img), alt: item.nome, loading: "lazy" }) : null,
           el("i", { className: "tipo", text: item.tipo === "fisico" ? "Físico" : "Digital" })
         ]),
         el("h3", { text: item.nome }),
@@ -319,13 +317,7 @@
     saveCart();
     updateCartButton(artist);
     CAP.toast(item.nome + " no carrinho.");
-    var btn = document.getElementById("carro-bt");
-    if (btn) {
-      btn.classList.remove("pula");
-      void btn.offsetWidth;
-      btn.classList.add("pula");
-    }
-  }
+      }
 
   function updateCartButton(artist) {
     var btn = document.getElementById("carro-bt");
@@ -336,7 +328,7 @@
     }
     btn.hidden = !count;
     btn.textContent = "";
-    btn.appendChild(el("span", { text: "🛍️", "aria-hidden": "true" }));
+    btn.appendChild(el("span", { text: "Carrinho" }));
     btn.appendChild(document.createTextNode("Carrinho"));
     btn.appendChild(el("b", { text: String(count) }));
     btn.setAttribute("aria-label", "Abrir carrinho, " + count + " item(ns)");
@@ -514,7 +506,7 @@
   }
 
   function buildOrderForm(artist) {
-    var section = el("section", { className: "cx vidro anil rv", id: "pedir" });
+    var section = el("section", { className: "cx vidro anil", id: "pedir" });
     section.appendChild(el("h2", { text: "Fazer um pedido" }));
     if (artist.status !== "aberta") {
       section.appendChild(el("p", {
@@ -593,7 +585,7 @@
       var output = form.querySelector("#pd-cupom-ok");
       if (!code) { output.textContent = ""; return; }
       CAP.api("/api/cupom/" + artist.slug + "/" + encodeURIComponent(code)).then(function (res) {
-        output.textContent = "✓ " + res.pct + "% de desconto" + (res.ate ? " até " + new Date(res.ate).toLocaleDateString("pt-BR") : "") + ". A artista vê o cupom no pedido.";
+        output.textContent = "✓ " + res.pct + "% de desconto" + (res.ate ? " até " + new Date(res.ate).toLocaleDateString(window.CAP_LOCALE || "pt-BR") : "") + ". A artista vê o cupom no pedido.";
         output.style.color = "#6fe3ae";
       }).catch(function (err) {
         output.textContent = err.message;
@@ -701,7 +693,7 @@
 
   function buildCommunity(artist) {
     var section = el("section", { id: "comunidade", "aria-labelledby": "t-com", style: "padding-top:30px" }, [
-      el("h2", { id: "t-com", className: "rv", text: "Comunidade de " + artist.nome.split(" ")[0] })
+      el("h2", { id: "t-com", text: "Comunidade de " + artist.nome.split(" ")[0] })
     ]);
     var grid = el("div", { className: "grade-p", style: "margin-top:14px" });
     section.appendChild(grid);
@@ -716,7 +708,7 @@
         if (nameInput && !nameInput.value) nameInput.value = res.eu.nome;
       }
       if (res.cupons.length) {
-        right.appendChild(el("section", { className: "cx vidro rv" }, [
+        right.appendChild(el("section", { className: "cx vidro" }, [
           el("h2", { text: "Cupons" }),
           el("div", { style: "display:flex;flex-direction:column;gap:10px;align-items:flex-start" }, res.cupons.map(function (coupon) {
             var btn = el("button", {
@@ -748,7 +740,7 @@
       }
       if (res.fidelidade) {
         var stats = res.eu && res.eu.stats || { carimbos: 0, resgates: [] };
-        right.appendChild(el("section", { className: "cx vidro rv" }, [
+        right.appendChild(el("section", { className: "cx vidro" }, [
           el("h2", { text: "Cartão fidelidade" }),
           el("p", {
             className: "pequeno",
@@ -768,7 +760,7 @@
         ]));
       }
 
-      var rankingBox = el("section", { className: "cx vidro rv" }, [el("h2", { text: "Ranking de clientes" })]);
+      var rankingBox = el("section", { className: "cx vidro" }, [el("h2", { text: "Ranking de clientes" })]);
       if (!res.ranking.length) {
         rankingBox.appendChild(el("p", {
           className: "pequeno",
@@ -803,21 +795,19 @@
       if (res.chat) {
         left.appendChild(buildChat(artist, res));
       } else {
-        left.appendChild(el("section", { className: "cx vidro rv" }, [
+        left.appendChild(el("section", { className: "cx vidro" }, [
           el("h2", { text: "Chat" }),
           el("p", { className: "pequeno", text: artist.nome + " deixou o chat da comunidade desligado. Você ainda pode mandar mensagem privada." }),
           el("a", { className: "btn vidrado peq", href: "/account#msg-" + artist.slug, text: "Mandar mensagem" })
         ]));
       }
-      CAP.reflections(section);
-      CAP.reveal(section);
     }).catch(function () { section.hidden = true; });
 
     return section;
   }
 
   function buildChat(artist, data) {
-    var box = el("section", { className: "cx vidro rv" }, [
+    var box = el("section", { className: "cx vidro" }, [
       el("h2", { text: "Chat da comunidade" }),
       el("p", { className: "pequeno", text: data.membros + " pessoa(s) na comunidade. Seja gentil: " + artist.nome + " modera o chat." })
     ]);
@@ -889,9 +879,9 @@
       if (!res.ocs.length && !res.recebidos.length && !res.enviados.length) return;
       var apiSrc = function (path) { return (CAP.PREVIEW ? "cap-img:" : CAP.API) + path; };
       section.hidden = false;
-      section.appendChild(el("h2", { id: "t-tr", className: "rv", text: "Troca de artes" }));
+      section.appendChild(el("h2", { id: "t-tr", text: "Troca de artes" }));
       if (res.ocs.length) {
-        section.appendChild(el("div", { className: "cx vidro rv" }, [
+        section.appendChild(el("div", { className: "cx vidro" }, [
           el("h3", { text: "Personagens de " + artist.nome.split(" ")[0] + " para desenhar", style: "margin-top:0" }),
           el("div", { className: "ocs-p" }, res.ocs.map(function (oc) {
             return el("a", { className: "oc-mini", href: "/trades#oc-" + artist.slug + "-" + oc.oid }, [
@@ -904,7 +894,7 @@
       }
       var recent = res.recebidos.concat(res.enviados).sort(function (a, b) { return b.ts - a.ts; }).slice(0, 12);
       if (recent.length) {
-        section.appendChild(el("div", { className: "cx vidro rv" }, [
+        section.appendChild(el("div", { className: "cx vidro" }, [
           el("h3", { text: "Trocas recentes", style: "margin-top:0" }),
           el("div", { className: "ocs-p" }, recent.map(function (trade) {
             return el("a", { className: "oc-mini", href: "/trades#a-" + trade.atid }, [
@@ -915,8 +905,6 @@
           }))
         ]));
       }
-      CAP.reflections(section);
-      CAP.reveal(section);
     }).catch(function () {});
     return section;
   }
@@ -924,10 +912,10 @@
   function buildFeedbacks(artist, list) {
     var section = el("section", { id: "feedbacks", "aria-labelledby": "t-fb", style: "padding-top:40px" });
     var avg = list.length ? list.reduce(function (sum, f) { return sum + f.nota; }, 0) / list.length : 0;
-    section.appendChild(el("h2", { id: "t-fb", className: "rv", text: list.length ? "Feedbacks ★ " + avg.toFixed(1).replace(".", ",") : "Feedbacks" }));
+    section.appendChild(el("h2", { id: "t-fb", text: list.length ? "Feedbacks ★ " + avg.toFixed(1).replace(".", ",") : "Feedbacks" }));
     var grid = el("div", { className: "fbs" });
     list.forEach(function (fb) {
-      grid.appendChild(el("article", { className: "fb vidro rv" }, [
+      grid.appendChild(el("article", { className: "fb vidro" }, [
         el("div", null, [
           el("span", { className: "e", text: "★".repeat(fb.nota) + "☆".repeat(5 - fb.nota) }),
           fb.cliente ? el("span", { className: "tag-cli", text: "cliente verificado" }) : null
@@ -946,7 +934,7 @@
     });
     var savedCode = "";
     try { savedCode = localStorage.getItem("cap-ped-" + artist.slug) || ""; } catch (err) {}
-    var form = el("form", { className: "cx vidro rv", style: "margin-top:24px", novalidate: true }, [
+    var form = el("form", { className: "cx vidro", style: "margin-top:24px", novalidate: true }, [
       el("h3", { text: "Deixe seu feedback para " + artist.nome, style: "font-size:1.2rem" }),
       el("p", { className: "pequeno", text: "Ele aparece aqui depois que a artista aprovar." }),
       ratingEl,
