@@ -183,7 +183,7 @@
       edits = res;
       storage(CACHE_KEY, JSON.stringify(res));
       applyAll();
-      CAP.toast("Salvo ✓ já aparece pra todo mundo");
+      CAP.toast("Salvo, já aparece pra todo mundo");
       return res;
     }).catch(function (err) {
       CAP.toast(err.message);
@@ -228,18 +228,18 @@
     toggleBtn = el("button", {
       type: "button",
       className: "ed-bt ed-liga",
-      text: "✏️ Editar esta página",
+      text: "Editar esta página",
       onclick: function () { isEditing ? disableEditMode() : enableEditMode(); }
     });
     toolbarEl = el("div", { className: "ed-ui ed-barra", role: "toolbar", "aria-label": "Editor do site" }, [
       el("b", { text: "Administração" }),
       toggleBtn,
-      el("button", { type: "button", className: "ed-bt", text: "🎨 Cores", onclick: openColorPopup }),
-      el("button", { type: "button", className: "ed-bt", text: "🗂 Tudo que mudei", onclick: openChangesPopup }),
+      el("button", { type: "button", className: "ed-bt", text: "Cores", onclick: openColorPopup }),
+      el("button", { type: "button", className: "ed-bt", text: "Tudo que mudei", onclick: openChangesPopup }),
       CAP.gate ? el("button", {
         type: "button",
         className: "ed-bt",
-        text: "🔒 Ver portão",
+        text: "Ver portão",
         onclick: function () { try { CAP.gate(true); } catch (err) {} }
       }) : null,
       el("button", {
@@ -255,7 +255,7 @@
   function enableEditMode() {
     isEditing = true;
     document.documentElement.classList.add("ed-ligado");
-    toggleBtn.textContent = "✅ Terminar edição";
+    toggleBtn.textContent = "Terminar edição";
     document.addEventListener("click", handleClick, true);
     document.addEventListener("mouseover", handleHover, true);
     document.addEventListener("submit", blockSubmit, true);
@@ -265,7 +265,7 @@
   function disableEditMode() {
     isEditing = false;
     document.documentElement.classList.remove("ed-ligado");
-    if (toggleBtn) toggleBtn.textContent = "✏️ Editar esta página";
+    if (toggleBtn) toggleBtn.textContent = "Editar esta página";
     document.removeEventListener("click", handleClick, true);
     document.removeEventListener("mouseover", handleHover, true);
     document.removeEventListener("submit", blockSubmit, true);
