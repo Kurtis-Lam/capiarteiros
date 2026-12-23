@@ -34,8 +34,6 @@
         renderEvent();
         renderShowcase();
         renderFeed();
-        CAP.reflections();
-        CAP.reveal();
         handleHash();
       });
     }).catch(function (err) {
@@ -88,7 +86,7 @@
       });
     }, 120);
 
-    var section = el("section", { className: "evento vidro rv", style: "border-color:" + ev.times[0].cor }, [
+    var section = el("section", { className: "evento vidro", style: "border-color:" + ev.times[0].cor }, [
       el("div", { style: "display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline" }, [
         el("h2", { text: ev.nome }),
         clockEl
@@ -172,7 +170,7 @@
     thumb.onclick = function () {
       if (oc.imgs.length) lightbox(thumb.querySelector("img").src);
     };
-    return el("article", { className: "oc-card rv", id: "oc-" + slug + "-" + oc.oid }, [
+    return el("article", { className: "oc-card", id: "oc-" + slug + "-" + oc.oid }, [
       thumb,
       el("div", { className: "tx" }, [
         el("b", { text: oc.nome }),
@@ -193,7 +191,6 @@
     CAP.api("/api/trocas").then(function (res) {
       data.vitrine = res.vitrine;
       renderShowcase();
-      CAP.reveal();
     });
   };
 
@@ -293,7 +290,7 @@
     var ev = data.evento && trade.ev === data.evento.eid ? data.evento : null;
     var imgSrc = apiSrc("/api/ataqueimg/" + trade.atid);
     return el("article", {
-      className: "troca-card rv",
+      className: "troca-card",
       id: "a-" + trade.atid,
       style: ev && ev.times[trade.time] ? "border-color:" + ev.times[trade.time].cor : ""
     }, [
