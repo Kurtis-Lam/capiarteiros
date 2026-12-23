@@ -71,17 +71,11 @@ var BADGES = function () {
     };
   }
 
-  var seq = 0;
-
   function svg(badge, size) {
     size = size || 44;
-    var gradId = "md" + ++seq;
     if (badge.id === "estreante") {
       return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">' +
-        '<defs><radialGradient id="' + gradId + '" cx="50%" cy="40%">' +
-        '<stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#F6D77A"/>' +
-        '<stop offset="1" stop-color="#E3B341"/></radialGradient></defs>' +
-        '<path class="md-estrela" d="M24 3l5.6 12.4 13.5 1.5-10 9.2 2.8 13.3L24 32.7 12.1 39.4l2.8-13.3-10-9.2 13.5-1.5z" fill="url(#' + gradId + ')" stroke="#fff6cf" stroke-width="1.2"/></svg>';
+        '<path class="md-estrela" d="M24 3l5.6 12.4 13.5 1.5-10 9.2 2.8 13.3L24 32.7 12.1 39.4l2.8-13.3-10-9.2 13.5-1.5z" fill="#E3B341" stroke="#fff6cf" stroke-width="1.2"/></svg>';
     }
     if (badge.id === "nenhuma") return "";
     var colors = badge.colors;
@@ -92,13 +86,8 @@ var BADGES = function () {
       bronze: "M24 17a7 7 0 1 0 .01 0z"
     };
     return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">' +
-      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="' + colors[0] + '"/>' +
-      '<stop offset=".35" stop-color="' + colors[1] + '"/>' +
-      '<stop offset=".7" stop-color="' + colors[2] + '"/>' +
-      '<stop offset="1" stop-color="' + colors[3] + '"/></linearGradient></defs>' +
       '<path d="M15 2h7l3 12h-7zM33 2h-7l-3 12h7z" fill="' + colors[2] + '" opacity=".85"/>' +
-      '<circle cx="24" cy="25" r="15.5" fill="url(#' + gradId + ')" stroke="' + colors[3] + '" stroke-width="1.4"/>' +
+      '<circle cx="24" cy="25" r="15.5" fill="' + colors[1] + '" stroke="' + colors[3] + '" stroke-width="1.4"/>' +
       '<circle cx="24" cy="25" r="12" fill="none" stroke="' + colors[0] + '" stroke-opacity=".7" stroke-dasharray="2 2"/>' +
       '<path d="' + shapes[badge.id] + '" fill="' + colors[3] + '" fill-opacity=".75" transform="translate(0 1)"/>' +
       (badge.id === "platina" ? '<circle cx="18" cy="19" r="2" fill="#fff"/>' : "") +
