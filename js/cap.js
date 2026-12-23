@@ -443,96 +443,9 @@ var CAP = function () {
       ]);
       document.body.prepend(bg);
     }
-    var canvas = el("canvas", { className: "estrelas", "aria-hidden": "true" });
-    document.body.prepend(canvas);
-    var ctx = canvas.getContext("2d"), width, height, dpr, stars = [], shooting = [];
-
-    function resize() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      width = canvas.width = innerWidth * dpr;
-      height = canvas.height = innerHeight * dpr;
-      canvas.style.width = innerWidth + "px";
-      canvas.style.height = innerHeight + "px";
-      var count = Math.round(innerWidth * innerHeight / 5200);
-      stars = [];
-      for (var i = 0; i < count; i++) {
-        stars.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: (Math.random() * 1.3 + 0.3) * dpr,
-          phase: Math.random() * 6.28,
-          speed: 0.4 + Math.random() * 1.4,
-          gold: Math.random() < 0.12
-        });
-      }
-    }
-
-    resize();
-    addEventListener("resize", resize);
-    var scrollOffset = 0;
-    addEventListener("scroll", function () { scrollOffset = scrollY; }, { passive: true });
-
-    function spawnShootingStar() {
-      if (Math.random() < 0.004 && shooting.length < 2) {
-        shooting.push({
-          x: Math.random() * width * 0.8,
-          y: Math.random() * height * 0.4,
-          vx: (6 + Math.random() * 4) * dpr,
-          vy: (2 + Math.random() * 2) * dpr,
-          life: 1
-        });
-      }
-    }
-
-    function frame(time) {
-      ctx.clearRect(0, 0, width, height);
-      for (var i = 0; i < stars.length; i++) {
-        var star = stars[i];
-        var alpha = 0.35 + 0.65 * Math.abs(Math.sin(star.phase + time / 1000 * star.speed));
-        var y = (star.y - scrollOffset * dpr * 0.08 * star.speed) % height;
-        if (y < 0) y += height;
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = star.gold ? "#F6D77A" : "#F5F3EC";
-        ctx.beginPath();
-        ctx.arc(star.x, y, star.r, 0, 6.283);
-        ctx.fill();
-      }
-      spawnShootingStar();
-      for (var j = shooting.length - 1; j >= 0; j--) {
-        var meteor = shooting[j];
-        meteor.x += meteor.vx;
-        meteor.y += meteor.vy;
-        meteor.life -= 0.012;
-        var grad = ctx.createLinearGradient(meteor.x, meteor.y, meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
-        grad.addColorStop(0, "rgba(246,215,122," + meteor.life + ")");
-        grad.addColorStop(1, "rgba(246,215,122,0)");
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2 * dpr;
-        ctx.beginPath();
-        ctx.moveTo(meteor.x, meteor.y);
-        ctx.lineTo(meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
-        ctx.stroke();
-        if (meteor.life <= 0) shooting.splice(j, 1);
-      }
-      ctx.globalAlpha = 1;
-      if (!calm) requestAnimationFrame(frame);
-    }
-
-    requestAnimationFrame(frame);
   }
 
-  function reflections(root) {
-    (root || document).querySelectorAll(".vidro").forEach(function (card) {
-      if (card._hasReflect) return;
-      card._hasReflect = 1;
-      card.addEventListener("pointermove", function (event) {
-        var rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", event.clientX - rect.left + "px");
-        card.style.setProperty("--my", event.clientY - rect.top + "px");
-      });
-    });
-  }
+  function reflections() {}
 
   var observer = "IntersectionObserver" in window
     ? new IntersectionObserver(function (entries) {
@@ -566,103 +479,15 @@ var CAP = function () {
     requestAnimationFrame(step);
   }
 
-  function clickSplashes() {
-    if (calm) return;
-    document.addEventListener("pointerdown", function (event) {
-      if (event.pointerType !== "mouse") return;
-      for (var i = 0; i < 6; i++) {
-        var drop = document.createElement("i");
-        drop.className = "respingo";
-        drop.setAttribute("aria-hidden", "true");
-        var angle = Math.random() * 6.283;
-        var dist = 14 + Math.random() * 18;
-        drop.style.left = event.clientX + "px";
-        drop.style.top = event.clientY + "px";
-        drop.style.setProperty("--dx", Math.cos(angle) * dist + "px");
-        drop.style.setProperty("--dy", Math.sin(angle) * dist + "px");
-        if (i % 2) drop.style.background = "#2A9A6E";
-        document.body.appendChild(drop);
-        setTimeout(function (elToRemove) {
-          return function () { elToRemove.remove(); };
-        }(drop), 600);
-      }
-    });
-  }
+  function clickSplashes() {}
 
   function splash() {
-    if (document.querySelector(".splash")) return;
-    var overlay = el("div", { className: "splash", "aria-hidden": "true" });
-    document.body.appendChild(overlay);
-    var start = Date.now(), seen = false;
-    try {
-      seen = sessionStorage.getItem("cap-splash") === "1";
-      sessionStorage.setItem("cap-splash", "1");
-    } catch (err) {}
-    var minDelay = seen ? 250 : 900;
-
-    function done() {
-      setTimeout(function () {
-        document.documentElement.classList.add("pronto");
-        setTimeout(function () { overlay.remove(); }, 700);
-      }, Math.max(0, minDelay - (Date.now() - start)));
-    }
-
-    var loaded = new Promise(function (resolve) {
-      if (document.readyState === "complete") resolve();
-      else addEventListener("load", resolve);
-    });
-    Promise.all([loaded, READY]).then(done, done);
-    setTimeout(done, 4000);
+    document.documentElement.classList.add("pronto");
   }
 
-  function tiltCards() {
-    if (calm || !matchMedia("(hover:hover)").matches) return;
-    document.addEventListener("pointermove", function (event) {
-      var card = event.target.closest && event.target.closest(".obra,.produto,.ficha,.troca-card,.oc-card");
-      document.querySelectorAll(".inclina").forEach(function (node) {
-        if (node !== card) {
-          node.style.transform = "";
-          node.classList.remove("inclina");
-        }
-      });
-      if (!card) return;
-      var rect = card.getBoundingClientRect();
-      var x = (event.clientX - rect.left) / rect.width - 0.5;
-      var y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.classList.add("inclina");
-      card.style.transform = "perspective(700px) rotateX(" + (-y * 7).toFixed(2) + "deg) rotateY(" + (x * 9).toFixed(2) + "deg) translateY(-3px)";
-    });
-  }
+  function tiltCards() {}
 
-  function constructionNotice() {
-    var seen = false;
-    try { seen = sessionStorage.getItem("cap-aviso-obra") === "1"; } catch (err) {}
-    if (seen) return;
-    setTimeout(function () {
-      var closeBtn = el("button", { type: "button", className: "btn peq", text: "Entendi" });
-      var banner = el("div", { className: "aviso-obra", role: "status" }, [
-        el("span", { className: "capi", "aria-hidden": "true" }),
-        el("div", null, [
-          el("b", { text: "Site em construção" }),
-          el("p", { text: "A CapiArte está em early access e está sujeita a alterações. Algumas coisas podem mudar enquanto a gente arruma a casa." }),
-          el("p", { className: "muda" }, [
-            "Em até 15 dias o endereço muda para ",
-            el("b", { text: "capiarte.com.br" }),
-            ". Siga ",
-            el("a", { href: "https://www.instagram.com/capiarte.com.br/", target: "_blank", rel: "noopener", text: "@capiarte.com.br" }),
-            " pra acompanhar."
-          ]),
-          closeBtn
-        ])
-      ]);
-      closeBtn.onclick = function () {
-        try { sessionStorage.setItem("cap-aviso-obra", "1"); } catch (err) {}
-        banner.classList.add("sai");
-        setTimeout(function () { banner.remove(); }, 400);
-      };
-      document.body.appendChild(banner);
-    }, 1600);
-  }
+  function constructionNotice() {}
 
   function init() {
     checkAccess();
