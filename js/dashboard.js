@@ -64,9 +64,9 @@
       $("meu-link").textContent = link.replace(/^https?:\/\//, "");
       if ($("meu-slug")) $("meu-slug").textContent = profile.slug;
       $("ver-perfil").href = "/" + profile.slug;
-      CAP.countUp($("n-fila"), res.ocupadas);
-      CAP.countUp($("n-fb"), res.pendentes);
-      CAP.countUp($("n-seg"), res.seguidores);
+      $("n-fila").textContent = res.ocupadas;
+      $("n-fb").textContent = res.pendentes;
+      $("n-seg").textContent = res.seguidores;
       $("n-fila").parentNode.querySelector("small").textContent = "de " + profile.vagas + " vagas ocupadas";
       setBadgeCount("b-fb", res.pendentes);
       setBadgeCount("b-msg", res.mensagens || 0);
@@ -77,8 +77,6 @@
       fillProfileForm();
       renderImageSlots();
       renderChecklist();
-      CAP.reflections();
-      CAP.reveal();
       return res;
     }).catch(handleError);
   }
@@ -105,8 +103,7 @@
       if (!seen) {
         try { localStorage.setItem(storageKey, "1"); } catch (err) {}
         if (!box.hidden) {
-          CAP.confetti();
-          CAP.toast("Perfil completo! Agora é só divulgar seu link ♥");
+          CAP.toast("Perfil completo! Agora é só divulgar seu link.");
         }
       }
       box.hidden = true;
@@ -116,8 +113,7 @@
     box.textContent = "";
     var circumference = 2 * Math.PI * 50;
     var ring = el("div", { className: "anel", role: "img", "aria-label": pct + "% do perfil pronto" });
-    ring.innerHTML = '<svg viewBox="0 0 120 120"><defs><linearGradient id="passos-grad" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#F6D77A"/><stop offset="1" stop-color="#3DBB86"/></linearGradient></defs>' +
+    ring.innerHTML = '<svg viewBox="0 0 120 120">' +
       '<circle class="fundo" cx="60" cy="60" r="50"/>' +
       '<circle class="feito" cx="60" cy="60" r="50" stroke-dasharray="' + circumference + '" stroke-dashoffset="' + circumference + '"/></svg><b>' + pct + "%</b>";
     var list = el("ul");
@@ -169,7 +165,7 @@
 
   if (CAP.asUser()) {
     var banner = CAP.el("div", { className: "como-faixa", role: "status" }, [
-      "✏️ Você está editando este perfil pela administração. Tudo que salvar muda o perfil da artista.",
+      "Você está editando este perfil pela administração. Tudo que salvar muda o perfil da artista.",
       CAP.el("button", {
         type: "button",
         className: "btn peq",
@@ -288,7 +284,7 @@
     var container = $("lista-ped");
     container.textContent = "";
     var activeCount = orders.filter(function (o) { return orderGroup(o) === "ativo"; }).length;
-    CAP.countUp($("n-ped"), activeCount);
+    $("n-ped").textContent = activeCount;
     setBadgeCount("b-ped", orders.filter(function (o) { return orderGroup(o) === "ativo" && o.etapa === 0; }).length);
     var filtered = orders.filter(function (o) { return orderGroup(o) === currentFilter; });
     if (!filtered.length) {
@@ -373,7 +369,6 @@
         actions
       ]));
     });
-    CAP.reflections(container);
   }
 
   function confirmReject(btn) {
@@ -441,7 +436,6 @@
           ])
         ]));
       });
-      CAP.reflections(container);
     });
   }
 
